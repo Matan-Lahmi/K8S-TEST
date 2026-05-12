@@ -1,0 +1,91 @@
+# 1. kubectl get pods --show-labels
+
+# 2.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-prod
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      env: prod
+  template:
+    metadata:
+      labels:
+        env: prod
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-dev
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      env: dev
+  template:
+    metadata:
+      labels:
+        env: dev
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+---
+# 3. kubectl get pods --show-labels
+
+# 4. kubectl get pods -l env=dev
+
+# 5. kubectl get pods -l env=dev --show-labels
+
+# 6. kubectl get pods -l env=prod
+
+# 7. kubectl get pods -l env=prod --show-labels
+
+# 8. kubectl get pods -L env
+
+# 9. kubectl get pods -l 'env in (dev, prod)' 
+
+# 10. kubectl get pods -l 'env in (dev, prod)' --show-labels
+
+# 11. kunectl label pod [pod-name] env=uat --overwite
+#kubectl get pods --show-labels
+
+# 12. kubectl label pods --all env-
+#kubectl get pods --show-labels
+
+# 13. kubectl label pods --all app=nginx
+#kubectl get pods --show-labels
+
+# 14. kubectl get nodes --show-labels
+
+# 15. kubectl label node [node-name] nodeName=nginxnode
+
+# 16.
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: null
+  labels:
+    run: nginx
+  name: nginx
+spec:
+  nodeSelector:
+    nodeName: nginxnode
+  containers:
+  - image: nginx
+    name: nginx
+    resources: {}
+  dnsPolicy: ClusterFirst
+  restartPolicy: Never
+status: {}
+
+# 17. kubectl get pods -o wide
+# if pod is not on nginxnode : kubectl label nodes <node-name> nodeName=nginxnode
+
+# 18. kubectl get pod nginx --show-labels

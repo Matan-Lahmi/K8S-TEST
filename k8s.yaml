@@ -1,0 +1,260 @@
+# 1.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod-matan
+spec:
+  containers:
+    - name: nginx
+      image: nginx:alpine
+---
+# 2.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: messaging
+  labels:
+    tier: msg
+spec:
+  containers:
+    - name: redis
+      image: redis:alpine
+---
+# 3.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: apx-x998-matan
+---
+# 4. kubectl get nodes -o json > /tmp/nodes-matan
+---
+# 5. kubectl expose pod messaging --port=6379 --name=messaging-service --labels="tier=msg"
+---
+# 6.
+apiVersion: v1
+kind: Service 
+metadata:
+  name: messaging-service
+spec:
+  type: ClusterIP
+  selector:
+    tier: msg
+  ports:
+    - port: 6379
+      targetPort: 6379
+---
+#7.
+apiVersion: apps/v1
+kind: Deployment  
+metadata:
+  name: hr-web-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      name: hr-web-app
+  template: 
+    metadata:
+      labels:
+        name: hr-web-app
+    spec:
+      containers:
+      - name: webapp-color
+        image: kodekloud/webapp-color
+---
+#8.
+apiVersion: v1 
+kind: Pod
+metadata:
+  name: static-busybox
+spec:
+  containers:
+  - name: busybox
+    image: busybox
+    command: ["sleep", "1000"]
+---
+#9.
+#kubectl create namespace finance-matan
+apiVersion: v1 
+kind: Pod
+metadata: 
+  name: tamp-bus
+  namespace: finance-matan
+spec:
+  containers:
+  - name: redis
+    image: redis:alpine
+---
+#10.
+apiVersion: v1 
+kind: PersistentVolume
+metadata:
+  name: pv-analytics
+spec:
+  capacity:
+    storage: 100Mi
+  accesssModes:
+    - ReadWriteMany
+  hostPath:
+    path: /pv/data-analytics
+---
+# 11.
+apiVersion: v1 
+kind: Pod
+metadata:
+  name: redis-storage-matan
+spec:
+  containers:
+  - name: redis
+    image: redis:alpine
+    volumeMounts:
+    - mountPath: /data/redis
+      name: redis-volume
+  volumes: 
+  - name: redis-volume
+    emptyDir: {}
+---
+# 12.
+apiVersion: v1 
+kind: PersistentVolume
+metadata: 
+  name: pv-1
+spec: 
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: /data 
+---
+apiVersion: v1 
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-1
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources: 
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1 
+kind: Pod
+metadata:
+  creationTimestamp: null
+  labels:
+    run: use-pv
+  name: use-pvspec-matan
+spec:
+  containers:
+    - image: nginx
+      name: use-pv
+      volumeMounts:
+      - name: storage-volume
+        mountPath: /data
+      resources: {}
+  volumes:
+  - name: storage-volume
+    persistentVolumeClaim:
+      claimName: pvc-1
+  dnsPolicy: ClusterFirst
+  restartPolicy: Always
+status: {}
+---
+# 13. 
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deploy
+spec:
+  replicas: 1
+  selector: 
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx1.16
+
+# for update to nginx 1.17 - kubectl set image deployment/nginx-deploy nginx=1.17 --record
+# to verify - kubectl rollout history deployment/nginx-deploy
+---
+# 14.
+apiVersion: v1 
+kind: Pod
+metadata:
+  name: nginx-resolver
+  labels:
+    app: nginx-resolver
+spec: 
+  containers:
+  - name: nginx-resolver
+    image: nginx
+---
+apiVersion: v1 
+kind: Service
+metadata:
+  name: nginx-resolver-service
+spec:
+  selector:
+    app: nginx-resolver
+  ports:
+  - port: 80
+    targetPort: 80
+
+#DNS lookup test for service:
+# kubectl run -it --image=busybox:1.28 --restart=Never -- nslookup nginx-resolver-service > /root/nginx-matan.svc
+
+#DNS lookup test for pod:
+#kubectl run -it --image=busybox:1.28 --restart=Never -- nslookup nginx-resolver.default.pod > /root/nginx-matan.pod
+---
+# 15. 
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+  name: nginx-critical-deployment
+spec:
+  replicas: 1
+  selector: 
+    matchLabels:
+      app: nginx-critical
+  template:
+    metadata:
+      labels:
+        app: nginx-critical
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                - node01
+      containers:
+      - name: nginx
+        image: nginx
+---
+# 16.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: multi-pod
+spec:
+  containers:
+  - name: alpha
+    image: nginx
+    env:
+    - name: name
+      value: alpha
+  - name: beta
+    image: busybox
+    command: ["sleep", "4800"]
+    env:
+    - name: name
+      value: beta

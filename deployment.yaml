@@ -1,0 +1,87 @@
+# 1. kubectl create deploy webapp --image=nginx --replicas=5 --dry-run=client -o yaml > webapp.yaml
+
+# 2. kubectl rollout status deployment/webapp
+
+# 3. kubectl get rs -l app=webapp
+
+# 4. kubectl get rs -l app=webapp -o yaml > webapp-rs.yaml
+#    kubectl get pods -l app=webapp -o yaml > webapp-pods.yaml
+
+# 5. kubectl delete deployment webapp
+#    kubectl get pods -w
+
+# 6.a kubectl create deploy webapp --image=nginx1.17.1 --dry-run=client -o yaml > webapp.yaml
+
+# 6.b
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: webapp
+  name: webapp
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: webapp
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: webapp
+    spec:
+      containers:
+      - image: nginx:1.17.1
+        name: nginx
+        ports:
+        - containerPort: 80
+        resources: {}
+status: {}
+--- 
+
+# 7. kubectl set image deployment/webapp nginx=nginx:1.17.4
+#    kubectl describe deploy webapp | grep -i image
+
+# 8. kubectl rollout history deployment webapp
+
+# 9. kubectl rollout undo deployment webapp
+#    kubectl describe deploy webapp | grep -i image
+
+# 10.a. kubectl set image deployment/webapp nginx=nginx:1.100
+#     kubectl get pods
+
+# 10.b. kubectl rollout undo deployment webapp
+#       kubectl rollout status deployment webapp
+#       kubectl get pods
+
+# 10.c. kubectl rollout history deploy webapp --revision=7
+
+# 10.d. kubectl rollout history deployment webapp --revision=2
+
+# 10.e. kubectl set image deployment/webapp nginx-nginx:latest
+#       kubectl rollout status deployment webapp
+#       kubectl describe pod -l app=webapp | grep -i image
+
+# 11. kubectl autoscale deployment webapp --min=10 --max=20 --cpu-precent=85
+#     kubectl get hpa
+
+# 12. No task 
+
+# 13. kubectl delete deployment webapp
+#     kubectl delete hpa webapp
+
+# 14. 
+apiVersion: batch/v1
+kind: Job
+metadata: 
+  name: hello-job
+spec: 
+  completions: 10
+  trmplate:
+    spec:
+      containers:
+      - image: busybox
+        name: hello-job
+        command: ["echo" , "Hello I am from Job"]
+      restartPolicy: Never
+
